@@ -364,6 +364,82 @@ test('pre-initialization project surfaces stay inert with typed hints (IO-1/IO-3
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
+test('bound project context discovers the exact identity and revisions without creating state', async () => {
+  const f = await projectFixture();
+  try {
+    const discovery = () => processCall([process.execPath, projectCLI, 'project.context',
+      '--project-root', f.root, '--actor', 'mcp:status-dashboard'], '', environment);
+    const before = await tree(f.root);
+    assert.equal(JSON.parse((await discovery()).stdout).result.status, 'not_initialized');
+    assert.deepEqual(await tree(f.root), before);
+    assert.equal((await f.project('init')).code, 0);
+    const document = await readFile(join(f.root, 'docs/execution-plan.md'), 'utf8');
+    for (const [operation, payload] of [
+      ['register_source', { id: 'source:plan', path: 'docs/execution-plan.md', role: 'plan' }],
+      ['register_plan', { id: 'plan:exec', source: { source_id: 'source:plan', sha256: digest(document),
+        anchor_id: 'document' }, declared_lifecycle: 'planned', baseline_refs: [] }],
+    ]) {
+      const revision = JSON.parse((await f.project('read')).stdout).revision;
+      assert.equal(JSON.parse((await f.project('command', [], JSON.stringify(command(operation, revision, payload)))).stdout).receipt.status, 'saved');
+    }
+    const stateBefore = await readFile(join(f.root, '.lazyqoder/project/state.json'));
+    const registryBefore = await readFile(join(f.root, '.lazyseries/project.json'));
+    const known = JSON.parse((await discovery()).stdout).result;
+    assert.equal(known.status, 'ok');
+    assert.equal(known.project_id, PROJECT_ID);
+    assert.equal(known.revision, 2);
+    assert.deepEqual(known.sources, [{ id: 'source:plan', path: 'docs/execution-plan.md', role: 'plan', revision: 1, accepted_sha256: digest(document) }]);
+    assert.equal(known.plans[0].id, 'plan:exec');
+    assert.deepEqual(await readFile(join(f.root, '.lazyqoder/project/state.json')), stateBefore);
+    assert.deepEqual(await readFile(join(f.root, '.lazyseries/project.json')), registryBefore);
+    const denied = await processCall([process.execPath, projectCLI, 'source.edit', '--project-root', f.root,
+      '--actor', 'mcp:status-dashboard'], '{}', environment);
+    assert.notEqual(denied.code, 0);
+    const rpc = (id, method, params) => JSON.stringify({ jsonrpc: '2.0', id, method, ...(params ? { params } : {}) });
+    const tool = (id, action) => rpc(id, 'tools/call', { name: 'project', arguments: { action } });
+    const served = await processCall(['/bin/bash', join(plugin, 'mcp/status-dashboard/server.sh')],
+      [rpc(1, 'tools/list'), tool(2, 'project.context'), tool(3, 'source.edit')].join('\n') + '\n',
+      { CWD: f.root, QODER_PLUGIN_ROOT: plugin, ...environment });
+    assert.equal(served.code, 0, served.stderr);
+    const [listing, bound, rejected] = served.stdout.trim().split('\n').map(JSON.parse);
+    const projectTool = listing.result.tools.find(tool => tool.name === 'project');
+    assert.deepEqual(projectTool.inputSchema.required, ['action']);
+    assert.ok(projectTool.inputSchema.properties.request.properties.payload.properties.edits);
+    assert.equal(JSON.parse(bound.result.content[0].text).result.project_id, known.project_id);
+    assert.equal(rejected.error.code, -32602);
+    assert.deepEqual(await readFile(join(f.root, '.lazyqoder/project/state.json')), stateBefore);
+    const visualization = value => rpc(4, 'tools/call', { name: 'visualize', arguments: {
+      project_id: known.project_id, source_id: 'source:plan', authority: 'test:widget',
+      widget: { type: 'metrics', title: 'Capacity', items: [{ label: 'Hours', value }] },
+    } });
+    const edit = async value => {
+      const response = await processCall(['/bin/bash', join(plugin, 'mcp/status-dashboard/server.sh')],
+        visualization(value) + '\n', { CWD: f.root, QODER_PLUGIN_ROOT: plugin, ...environment });
+      assert.equal(response.code, 0, response.stderr);
+      return JSON.parse(JSON.parse(response.stdout.trim()).result.content[0].text).result;
+    };
+    assert.deepEqual(listing.result.tools.find(tool => tool.name === 'visualize').inputSchema.required,
+      ['project_id', 'source_id', 'widget', 'authority']);
+    const inserted = await edit(40);
+    assert.equal(inserted.status, 'ok'); assert.equal(inserted.receipt.status, 'saved');
+    assert.equal(inserted.edit_kind, 'insert_plan_widget'); assert.equal(inserted.source_revision, 2);
+    const updated = await edit(42);
+    assert.equal(updated.status, 'ok'); assert.equal(updated.receipt.status, 'saved');
+    assert.equal(updated.edit_kind, 'set_plan_widget'); assert.equal(updated.source_revision, 3);
+    assert.equal(updated.project_revision, inserted.project_revision + 1);
+    const originalPath = join(f.root, 'docs/execution-plan.md');
+    const savedText = await readFile(originalPath, 'utf8');
+    assert.equal((savedText.match(/```plan-widget/g) ?? []).length, 1);
+    assert.match(savedText, /"value":42/);
+    assert.equal(updated.accepted_sha256, digest(savedText));
+    const external = savedText + '\nExternal change\n';
+    await writeFile(originalPath, external);
+    const stale = await edit(43);
+    assert.notEqual(stale.status, 'ok');
+    assert.equal(await readFile(originalPath, 'utf8'), external);
+  } finally { await f.cleanup(); }
+});
+
 test('status-dashboard MCP serves project tools under bash 3.2 with no-port safety', async () => {
   const f = await projectFixture();
   try {
@@ -394,6 +470,10 @@ test('status-dashboard MCP serves project tools under bash 3.2 with no-port safe
       request(6, 'dashboard_service', { action: 'start', project_id: PROJECT_ID, run_id: 'probe' }),
       request(7, 'dashboard_service', { action: 'status', project_id: PROJECT_ID, run_id: 'probe' }),
       request(8, 'dashboard_service', { action: 'stop', project_id: PROJECT_ID, run_id: 'probe' }),
+      request(9, 'dashboard_service', { action: 'open', project_id: PROJECT_ID, run_id: '' }),
+      request(10, 'dashboard_service', { action: 'open', project_id: PROJECT_ID }),
+      request(11, 'dashboard_service', { action: 'status', project_id: PROJECT_ID }),
+      request(12, 'dashboard_service', { action: 'stop', project_id: PROJECT_ID }),
     ].join('\n') + '\n';
     // /bin/bash is macOS bash 3.2: the optional-argument expansions must stay safe there.
     const served = await processCall(['/bin/bash', server], session,
@@ -402,9 +482,15 @@ test('status-dashboard MCP serves project tools under bash 3.2 with no-port safe
     const lines = served.stdout.split('\n').filter(Boolean);
     const listing = JSON.parse(lines[0]);
     assert.deepEqual(listing.result.tools.map(tool => tool.name), ['show_run_status', 'show_task_graph',
-      'show_verification_matrix', 'show_pending_approvals', 'dashboard_service', 'copy_task_context', 'project']);
+      'show_verification_matrix', 'show_pending_approvals', 'dashboard_service', 'copy_task_context', 'project', 'visualize']);
+    assert.deepEqual(listing.result.tools.find(tool => tool.name === 'dashboard_service').inputSchema.required,
+      ['action', 'project_id']);
     const replies = new Map(lines.slice(1).map(line => {
       const reply = JSON.parse(line);
+      if (reply.id === 9) {
+        assert.equal(reply.error.code, -32602, 'an explicit invalid run cannot fall back to project mode');
+        return [reply.id, reply.error];
+      }
       assert.equal(reply.error, undefined, line);
       return [reply.id, JSON.parse(reply.result.content[0].text)];
     }));
@@ -438,6 +524,30 @@ test('status-dashboard MCP serves project tools under bash 3.2 with no-port safe
     assert.equal(stopped.status, 'stopped');
     assert.equal(stopped.cleanup, 'verified-absent');
     assert.equal(stopped.port, started.identity.port);
+    const opened = replies.get(10);
+    assert.equal(opened.status, 'running');
+    assert.equal(opened.identity.runId, null, 'omitting the run never selects the latest existing run');
+    assert.notEqual(opened.credential_file, started.credential_file);
+    assert.match(opened.browser_routes.ide.open, /Open Browser/);
+    assert.match(opened.browser_routes.desktop.open, /Add tab/);
+    assert.match(opened.browser_routes.ide.agent_handoff, /Agent Mode.*Browser Agent is available.*\/browser Open <returned URL>/);
+    assert.match(opened.browser_routes.ide.agent_handoff, /built-in browser already selected and available/);
+    assert.match(opened.browser_routes.desktop.agent_handoff, /browser operations are available.*Open <returned URL>/);
+    for (const route of [opened.browser_routes.ide, opened.browser_routes.desktop]) {
+      assert.match(route.agent_handoff, /Open <returned URL> in the built-in browser/);
+      assert.match(route.agent_handoff, /same machine as the dashboard/);
+      assert.match(route.agent_handoff, /user must read the protected access-key file locally and enter the key/);
+      assert.match(route.agent_handoff, /Do not read or enter the key for the user/);
+    }
+    assert.equal(opened.browser_routes.wake.agent_handoff, undefined);
+    assert.equal(opened.browser_routes.cli.agent_handoff, undefined);
+    assert.equal(opened.browser_routes.cli.surface, 'system-browser');
+    assert.equal(replies.get(11).identity.pid, opened.identity.pid);
+    assert.equal(replies.get(11).browser_routes, undefined);
+    assert.equal(replies.get(12).cleanup, 'verified-absent');
+    assert.equal(replies.get(12).port, opened.identity.port);
+    const credential = await readFile(opened.credential_file, 'utf8');
+    assert.ok(!served.stdout.includes(credential));
   } finally { await f.cleanup(); }
 });
 

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { mkdir, readFile, lstat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { realpathSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { consumeRevision, publishAttempt, publishCompletion, readProducerContext } from './commands.mjs';
@@ -12,6 +13,7 @@ const require = createRequire(import.meta.url);
 const { commandErrors } = require('../../contracts/execution-context-security.js');
 const packageVersion = require('../../tooling/package.json').version;
 const runner = fileURLToPath(new URL('../../scripts/lazyqoder-bounded-run.py', import.meta.url));
+const pythonResolver = fileURLToPath(new URL('../../mcp/status-dashboard/python-runtime.sh', import.meta.url));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const keys = new Set(['--project-root', '--project-id', '--run-id', '--actor', '--parent-task-id', '--task-id',
   '--criterion-id', '--attempt-id', '--worker-id', '--plan-commands-file', '--command-index', '--context-file',
@@ -30,6 +32,17 @@ function options(argv) {
 
 const binding = value => ({ projectRoot: value['--project-root'], projectId: value['--project-id'], runId: value['--run-id'],
   actor: value['--actor'], python: value['--python'] });
+
+function producerPython(explicit) {
+  const selected = explicit || process.env.LAZYQODER_PYTHON || process.env.LAZYSERIES_PROJECT_PYTHON;
+  if (selected) return selected;
+  try {
+    return execFileSync('/bin/bash', [pythonResolver], { encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  } catch {
+    throw new ContractError('PYTHON_RUNTIME_UNAVAILABLE');
+  }
+}
+
 async function createContext(value, expectedReview = null) {
   for (const name of ['--parent-task-id', '--task-id', '--criterion-id', '--attempt-id', '--worker-id', '--plan-commands-file', '--command-index'])
     if (!value[name]) throw new ContractError('MISSING_CONTEXT_ARGUMENT');
@@ -88,7 +101,7 @@ async function runBounded(value, context, mode) {
   if (value['--cancel-file']) args.push('--cancel-file', value['--cancel-file']);
   args.push('--', ...context.argv);
   const startedAt = new Date().toISOString();
-  const child = spawn(value['--python'] ?? 'python3', args, { cwd: value['--project-root'], stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(value['--python'], args, { cwd: value['--project-root'], stdio: ['ignore', 'pipe', 'pipe'] });
   const exited = new Promise(resolve => {
     child.once('error', error => resolve({ error }));
     child.once('close', (code, signal) => resolve({ code, signal }));
@@ -128,6 +141,7 @@ async function runBounded(value, context, mode) {
 }
 async function main(argv) {
   const value = options(argv);
+  value['--python'] = producerPython(value['--python']);
   if (value.action === 'context') {
     return createContext(value);
   }
@@ -144,7 +158,10 @@ async function main(argv) {
   if (!observed.successful) process.exitCode = observed.terminal.process_exit_code || 1;
   return observed;
 }
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+if (import.meta.main ?? (process.argv[1] && (
+  pathToFileURL(process.argv[1]).href === import.meta.url
+  || pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url
+))) {
   main(process.argv.slice(2)).then(value => process.stdout.write(`${JSON.stringify(value)}\n`))
     .catch(error => { process.stderr.write(`${error.message ?? error.code}\n`); process.exitCode = 65; });
 }

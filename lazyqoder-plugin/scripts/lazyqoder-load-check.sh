@@ -174,7 +174,7 @@ try:
     if (
         machine_status.returncode != 0
         or status.get("schema_version") != 2
-        or status.get("version") != "1.4.1"
+        or status.get("version") != "2.0.0"
         or status.get("package_readiness") != {"status": "ready", "scope": "package"}
         or status.get("host_readiness") != {"status": "pending"}
         or not isinstance(host_rows, list)
@@ -199,7 +199,6 @@ for legal_name in ("LICENSE", "NOTICE"):
 
 expected_components = {
     "commands": ["./commands/"],
-    "agents": ["./agents/"],
     "hooks": ["./hooks/hooks.json"],
     "mcpServers": ["./.mcp.json"],
 }
@@ -288,6 +287,25 @@ for host, path in (("Qoder CLI manifest", code_manifest_path), ("Qoder IDE manif
             result("PASS", f"{host} {key}", "declared")
         else:
             result("FAIL", f"{host} {key}", f"expected {expected!r}, got {actual!r}")
+    if host == "Qoder IDE manifest":
+        agents_dir = os.path.join(root, "agents")
+        expected_agents = sorted(
+            f"./agents/{entry.name}" for entry in os.scandir(agents_dir)
+            if entry.name.endswith(".md") and entry.is_file(follow_symlinks=False)
+        ) if os.path.isdir(agents_dir) else []
+        native_agents = manifest.get("agents")
+        if expected_agents and native_agents == expected_agents:
+            result("PASS", f"{host} agents", "declares each packaged Markdown agent")
+        else:
+            result("FAIL", f"{host} agents", "must list each packaged Markdown agent")
+        if manifest.get("rules") == "./rules/" and os.path.isdir(os.path.join(root, "rules")):
+            result("PASS", f"{host} rules", "declared")
+        else:
+            result("FAIL", f"{host} rules", "expected the packaged ./rules/ directory")
+    elif manifest.get("agents") == ["./agents/"]:
+        result("PASS", f"{host} agents", "legacy directory declaration")
+    else:
+        result("FAIL", f"{host} agents", "expected legacy ['./agents/'] declaration")
 
 skill_directories = {}
 skill_modes = {}
@@ -333,7 +351,7 @@ for host in ("Qoder CLI manifest", "Qoder IDE manifest"):
     if not directories:
         continue
     is_default = skill_modes.get(host) == "default"
-    expected_count = 19 if is_default or host == "Qoder IDE manifest" else None
+    expected_count = 20 if is_default or host == "Qoder IDE manifest" else None
     actual, problems = inspect_skill_tree(directories, expected_count)
     if is_default:
         label = "Qoder CLI default skills"

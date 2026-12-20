@@ -16,10 +16,8 @@ def respond(request):
         return None
     response = {"jsonrpc": "2.0", "id": request["id"]}
     if method == "initialize":
-        params = request.get("params")
-        version = params.get("protocolVersion") if isinstance(params, dict) else None
         response["result"] = {
-            "protocolVersion": version if isinstance(version, str) else "2025-03-26",
+            "protocolVersion": "2024-11-05",
             "capabilities": {"tools": {}},
             "serverInfo": {"name": f"lazyqoder-deferred-{sys.argv[1]}", "version": VERSION},
         }

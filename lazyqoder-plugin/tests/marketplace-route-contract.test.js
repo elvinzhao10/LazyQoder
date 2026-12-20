@@ -26,7 +26,7 @@ function releaseFixture() {
     path.join(REPOSITORY_ROOT, '.qoder-plugin', 'marketplace.json'),
     path.join(root, '.qoder-plugin', 'marketplace.json'),
   );
-  for (const relative of ['.qodercli-plugin', '.qoder-plugin', 'skills', 'commands', 'agents', 'hooks', 'mcp', '.mcp.json']) {
+  for (const relative of ['.qodercli-plugin', '.qoder-plugin', 'skills', 'commands', 'agents', 'rules', 'hooks', 'mcp', 'workflows', '.mcp.json']) {
     fs.cpSync(path.join(PLUGIN_ROOT, relative), path.join(root, 'lazyqoder-plugin', relative), { recursive: true });
   }
   return root;
@@ -34,7 +34,7 @@ function releaseFixture() {
 
 function installedPackageFixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lazyqoder-installed-package-'));
-  for (const relative of ['.qodercli-plugin', '.qoder-plugin', 'skills', 'commands', 'agents', 'hooks', 'mcp', '.mcp.json']) {
+  for (const relative of ['.qodercli-plugin', '.qoder-plugin', 'skills', 'commands', 'agents', 'rules', 'hooks', 'mcp', 'workflows', '.mcp.json']) {
     fs.cpSync(path.join(PLUGIN_ROOT, relative), path.join(root, relative), { recursive: true });
   }
   return root;
@@ -46,6 +46,21 @@ function mutateJson(file, mutation) {
   fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
 }
 
+for (const releaseRoot of [
+  '/Users/Admin/Library/Application Support/LazySeries/LazyQoder/releases/v2.0.0',
+  "/Users/O'Brien/Library/Application Support/LazySeries/LazyQoder/releases/v2.0.0",
+]) {
+  test(`marketplace handoff preserves the source argument: ${releaseRoot}`, () => {
+    const handoff = renderHandoff('qodercli-marketplace', releaseRoot, '/project', { version: '2.0.0' });
+    const parsed = spawnSync('/bin/sh', ['-c',
+      `qodercli() { printf '%s\\0' "$@"; }\n${handoff.next_action.command}`,
+    ], { encoding: 'utf8' });
+    assert.equal(parsed.status, 0, parsed.stderr);
+    assert.deepEqual(parsed.stdout.split('\0').slice(0, -1), ['plugin', 'marketplace', 'add', releaseRoot]);
+    assert.equal(handoff.host_mutation, 'none');
+  });
+}
+
 test('validates exact marketplace identities and byte-equivalent canonical payload inventories', (t) => {
   // Given: a release fixture copied from the checked-in marketplace package.
   const root = releaseFixture();
@@ -55,12 +70,14 @@ test('validates exact marketplace identities and byte-equivalent canonical paylo
   const result = validateMarketplaceRoutes(root);
 
   // Then: Qoder CLI and Qoder IDE retain distinct manifests over one canonical payload.
-  assert.equal(result.version, '1.4.1');
+  assert.equal(result.version, '2.0.0');
   assert.equal(result.qodercli.plugin, 'lazyqoder@lazyqoder');
   assert.equal(result.qoder.plugin, 'lazyqoder');
   assert.deepEqual(result.qodercli.payload_inventory, result.qoder.payload_inventory);
   assert.ok(result.qodercli.payload_inventory.includes('skills/lazy-programming/SKILL.md'));
   assert.ok(result.qodercli.payload_inventory.includes('mcp/run-ledger/server.sh'));
+  assert.ok(result.qoder.payload_inventory.includes('rules/python.md'));
+  assert.ok(result.qoder.payload_inventory.includes('workflows/lazyqoder-evidence-review.js'));
 });
 
 test('validates the canonical payload from an installed plugin without release metadata', (t) => {
@@ -72,7 +89,7 @@ test('validates the canonical payload from an installed plugin without release m
   const result = validateInstalledMarketplacePackage(root);
 
   // Then: its manifest identity and canonical payload remain verifiable.
-  assert.equal(result.version, '1.4.1');
+  assert.equal(result.version, '2.0.0');
   assert.ok(result.qoder.payload_inventory.includes('skills/lazy-programming/SKILL.md'));
 });
 
@@ -104,7 +121,7 @@ test('publishes an exact Qoder IDE full-plugin receipt schema', () => {
   assert.deepEqual(capabilities.required, ['skill', 'command', 'agent', 'hook', 'mcp']);
   assert.deepEqual(mcp.required, ['run-ledger', 'verification', 'status-dashboard', 'context-graph', 'code-intel', 'docs']);
   assert.equal(schema.properties.source.properties.route.const, 'qoder-marketplace');
-  assert.equal(schema.properties.source.properties.version.const, '1.4.1');
+  assert.equal(schema.properties.source.properties.version.const, '2.0.0');
   assert.equal(schema.properties.type.const, 'qoder-marketplace-full-plugin');
 });
 
@@ -128,7 +145,7 @@ test('refuses altered marketplace identity and host-manifest version independent
 
 test('treats fallback as generated recovery and conflicts with either marketplace plugin route', () => {
   // Given: both full-plugin routes and the manual recovery route.
-  const releaseRoot = '/durable/LazyQoder/releases/v1.4.1-aaaaaaaaaaaa';
+  const releaseRoot = '/durable/LazyQoder/releases/v2.0.0-aaaaaaaaaaaa';
   const projectRoot = '/project';
 
   // When: fallback metadata and both coexistence selections are evaluated.

@@ -225,10 +225,15 @@ else
     fail_case 'prompt-injection-shaped mode is rejected'
 fi
 
-if printf '%s\n' '{"jsonrpc":"2.0","id":"deferred","method":"initialize","params":{}}' '{"jsonrpc":"2.0","id":"tools","method":"tools/list","params":{}}' \
+if printf '%s\n' \
+    '{"jsonrpc":"2.0","id":"discovery","method":"server/discover","params":{}}' \
+    '{"jsonrpc":"2.0","id":"deferred","method":"initialize","params":{"protocolVersion":"2026-07-28","capabilities":{},"clientInfo":{"name":"fixture","version":"1"}}}' \
+    '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+    '{"jsonrpc":"2.0","id":"tools","method":"tools/list","params":{}}' \
     | CWD="$PROJECT" QODER_PROJECT_DIR="$PROJECT" QODER_PLUGIN_ROOT="$PLUGIN_ROOT" LAZYQODER_MCP_MODE=direct \
         bash "$PLUGIN_ROOT/mcp/docs/server.sh" > "$TMP/runtime-deferred.out" 2> "$TMP/runtime-deferred.err"; then
-    if grep -Fq '"id":"deferred"' "$TMP/runtime-deferred.out" \
+    if grep -Fq '"id":"discovery","error":{"code":-32601' "$TMP/runtime-deferred.out" \
+        && grep -Fq '"id":"deferred","result":{"protocolVersion":"2024-11-05"' "$TMP/runtime-deferred.out" \
         && grep -Fq '"id":"tools","result":{"tools":[]}' "$TMP/runtime-deferred.out" \
         && grep -Fq 'MCP_PROFILE_DEFERRED server=docs mode=direct' "$TMP/runtime-deferred.err"; then
         pass_case 'real docs launcher serves an empty deferred MCP endpoint'

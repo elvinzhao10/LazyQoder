@@ -102,7 +102,7 @@ function renderHandoff(route, releaseRoot, projectRoot, marketplace = null) {
         version: marketplace.version,
       },
       degraded: { status: 'none' },
-      next_action: { kind: 'host-command', command: `qodercli plugin marketplace add ${releaseRoot}` },
+      next_action: { kind: 'host-command', command: `qodercli plugin marketplace add '${String(releaseRoot).replaceAll("'", `'"'"'`)}'` },
     };
   }
   if (route === 'qoder-full-plugin') {
@@ -118,7 +118,7 @@ function renderHandoff(route, releaseRoot, projectRoot, marketplace = null) {
       },
       preflight: { status: 'package-ready', full_plugin: 'user-observed-only' },
       receipt_templates: templates,
-      next_action: { kind: 'gui', instruction: 'Open Skills → Plugins and inspect LazyQoder in the current Qoder session.' },
+      next_action: { kind: 'gui', instruction: 'Identify the current app and build. For Qoder Desktop, open Extensions → Plugins and inspect LazyQoder. QoderWork is a separate legacy app; inspect only the plugin surface exposed by its build. QoderWake uses a separate Console route.' },
     };
   }
   return {

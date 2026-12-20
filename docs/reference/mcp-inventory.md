@@ -9,7 +9,7 @@ Agent-mode MCP.
 | --- | --- | --- |
 | `run-ledger` | Run/evidence ledger access. | Does not prove a host launched it. |
 | `verification` | Local verification information. | Result scope remains package/local. |
-| `status-dashboard` | Local status dashboard. | Dashboard state is not host proof. |
+| `status-dashboard` | Local status dashboard, project context and widget publication. | Dashboard state is not host proof. |
 | `context-graph` | Grep-based context heuristic. | Not semantic CodeGraph analysis. |
 | `code-intel` | Local code-intelligence bridge. | Read-only capability; host availability is separate. |
 | `docs` | Registry package-documentation resolver. | Fixed npm/PyPI registry requests only; no metadata URL fetches or redirects. |
@@ -43,3 +43,7 @@ return a JSON-RPC result/error on stdout, and continue with the next line after
 malformed input. Their launchers find the package root and `exec` only the
 local endpoint. They do not install dependencies, register host connectors, or
 store credentials.
+
+## Canvas publication
+
+In the full profile, the native visualization tool saves a single titled widget through the registered source command. Dashboard-only connector exports still expose only the browser service. Use the [workflow guide](workflows-2.0.0.md) for examples.

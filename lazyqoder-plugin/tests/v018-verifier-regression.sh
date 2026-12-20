@@ -832,7 +832,7 @@ with open(path, "w", encoding="utf-8") as handle:
     json.dump(manifest, handle)
 PY
 if LAZYQODER_DOCTOR_HOST=qoder QODER_PLUGIN_ROOT="$TMP/custom-skills-plugin" bash "$TMP/custom-skills-plugin/scripts/lazyqoder-plugin-doctor.sh" >"$TMP/doctor-custom-skills.out" 2>"$TMP/doctor-custom-skills.err" \
-    && grep -q '\[INFO\] Qoder CLI skills: declared: 19 skill(s)' "$TMP/doctor-custom-skills.out"; then
+    && grep -q '\[INFO\] Qoder CLI skills: declared: 20 skill(s)' "$TMP/doctor-custom-skills.out"; then
     pass "doctor accepts a valid declared Qoder CLI skills directory"
 else
     fail "doctor valid declared Qoder CLI skills classification"

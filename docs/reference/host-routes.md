@@ -1,10 +1,20 @@
 # Host routes
 
+## 2.0.0 installation and upgrade checklist
+
+1. Select the supported route for your installed Qoder client. Use official host documentation for account configuration.
+2. Select an explicitly supplied checksummed local candidate, or an immutable published release. Keep the previous package and its receipt for recovery.
+3. Follow the durable lifecycle and native plugin or connector instructions below for the selected host. Keep existing user configuration and project records.
+4. Start a fresh native session. Confirm the expected plugin or MCP connector is available. Open a disposable plan in the host browser using the returned local dashboard URL and access key.
+5. Confirm project identity and one real workflow. Package readiness, live connector discovery, hosted execution and native browser rendering are separate observations.
+
+
+
 Current CLI documentation uses `qoder plugins install`, `.qoder-plugin/plugin.json` and `/plugins reload`. The `qodercli`/`.qodercli-plugin` instructions below describe the historical adapter only; use the selected current build's [official plugin guide](https://docs.qoder.com/cli/plugins) and verify discovery. The package does not silently rename or migrate host configuration.
 
-## v1.4.0 route and host readiness
+## Native route and host readiness
 
-This guide is the v1.4.0 documentation boundary for `qodercli-cli`,
+This guide describes the native route boundary for `qodercli-cli`,
 `qodercli-ide`, and `qoder`; native-host readiness remains pending.
 Marketplace is the default full-plugin route for Qoder CLI and the Qoder app.
 The manual Skills/MCP route is recovery-only and mutually exclusive with a

@@ -138,28 +138,13 @@ Execute an approved plan via orchestrated subagent delegation. The root agent NE
 
 ## Workflow 4: review-work
 
-Launch 5 parallel review subagents. ALL must pass.
-
-### The 5 Review Lanes
-
-| # | Agent | Focus |
-|---|---|---|
-| 1 | Goal Verifier | Did we build what was asked? Completeness, constraints, edge cases. |
-| 2 | QA Executor | Does it work when run? 15-30 test scenarios, real execution. |
-| 3 | Code Reviewer | Senior engineer review. Correctness, patterns, error handling, types. |
-| 4 | Security Auditor | Input validation, auth, secrets, CVEs, path traversal, data exposure. |
-| 5 | Context Miner | Missed context from git history, issues, cross-references, docs. |
-
-### Procedure
-
-1. **Gather context.** Collect GOAL, CONSTRAINTS, CHANGED_FILES (`git diff --name-only`), DIFF, FILE_CONTENTS, RUN_COMMAND.
-2. **Launch all 5 in parallel** via Agent tool in a single turn. Oracle agents (1, 3, 4) receive full context in prompt. Autonomous agents (2, 5) get tool access.
-3. **Collect verdicts.** Each lane returns PASS / FAIL / INCONCLUSIVE with confidence and findings. Retry INCONCLUSIVE lanes up to 3 times with smaller scope.
-4. **Deliver verdict.** ALL PASS = REVIEW PASSED. ANY FAIL = REVIEW FAILED. ANY INCONCLUSIVE (no FAIL) = REVIEW INCONCLUSIVE.
-
-### Output
-
-Per-agent verdict table, aggregated blocking issues (deduplicated, prioritized), key findings, fix instructions if failed.
+Assign one independent reviewer by default. Share the goal, constraints, current
+artifact or diff, and evidence references. For a full completion review, record
+individual Goal, QA, Quality, Security, and Context verdicts. Require current
+PASS evidence for each. Add a specialist for a specific risk or requirement.
+Keep existing PASS evidence when its inputs are current, and use targeted
+checks for gaps. Report blocking findings and inconclusive checks with locations
+and next actions.
 
 ## Workflow 5: ulw-loop
 
