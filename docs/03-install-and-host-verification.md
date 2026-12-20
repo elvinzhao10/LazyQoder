@@ -1,6 +1,6 @@
 # Package delivery
 
-## 2.0.0 installation and upgrade checklist
+## 2.0.1 installation and upgrade checklist
 
 [Host versions and observed compatibility](reference/host-status-2.0.0.md).
 
@@ -12,7 +12,7 @@
 
 ### Install the versioned archive
 
-The [v2.0.0 release page](https://github.com/elvinzhao10/LazyQoder/releases/tag/v2.0.0) provides immutable assets once published. Download `lazyqoder-v2.0.0.tar.gz` and `SHA256SUMS` from that release. Verify the archive entry in `SHA256SUMS` before extracting or installing. The commands below use the local host installation path; keep the extracted directory or package prefix while referenced. Use a disposable workspace/profile for initial acceptance. The durable GitHub-pinned lifecycle is described separately below.
+The [v2.0.1 release page](https://github.com/elvinzhao10/LazyQoder/releases/tag/v2.0.1) provides immutable assets once published. Download `lazyqoder-v2.0.1.tar.gz` and `SHA256SUMS` from that release. Verify the archive entry in `SHA256SUMS` before extracting or installing. The commands below use the local host installation path; keep the extracted directory or package prefix while referenced. Use a disposable workspace/profile for initial acceptance. The durable GitHub-pinned lifecycle is described separately below.
 
 Extract the verified archive into a retained directory. Use the mainland CLI's local-scope plugin route from a disposable project:
 
@@ -33,7 +33,7 @@ This page explains the deployment boundary in code terms. A plugin package conta
 ## Native route and host readiness
 
 This documentation boundary covers `qodercli-cli`, `qodercli-ide`, and
-`qoder`; the package version is v2.0.0. Marketplace is the default
+`qoder`; the package version is v2.0.1. Marketplace is the default
 full-plugin route for Qoder CLI and the Qoder app. The Skills/manual-MCP route
 is recovery-only and mutually exclusive with a full-plugin route. v2 records
 native mode as `invoke-documented`, `observe-only`, `descriptor-only`, or
@@ -47,7 +47,7 @@ only a selection record; it does not prove a workflow loaded or dispatched.
 
 ## Durable lifecycle
 
-After the official tag is published, select `https://github.com/elvinzhao10/LazyQoder/tree/v2.0.0` as the verified source revision for onboarding or update. Preserve the previous version and its receipts. Use the matching native host route. The local archive procedure above does not create a durable source lifecycle receipt.
+After the official tag is published, select `https://github.com/elvinzhao10/LazyQoder/tree/v2.0.1` as the verified source revision for onboarding or update. Preserve the previous version and its receipts. Use the matching native host route. The local archive procedure above does not create a durable source lifecycle receipt.
 
 Prerequisites are **Node.js LTS 24 (recommended) or 22 (supported alternative)** and **Git**. The lifecycle also accepts Node.js LTS 20 for compatibility. Bootstrap `onboard`
 only from `https://github.com/elvinzhao10/LazyQoder.git`. After promotion use

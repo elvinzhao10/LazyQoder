@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "2.0.0",
+  "version": "2.0.1",
   "identity": {
     "marketplace": "lazyqoder",
     "owner": "LazyQoder",
@@ -8,9 +8,9 @@
     "qodercli_install_id": "lazyqoder@lazyqoder"
   },
   "artifacts": {
-    ".qoder-plugin/marketplace.json": "f29b39e00bbb64f89cd5ae623bae48f22e6132904fa6437aef359158ac2d03d4",
-    "lazyqoder-plugin/.qodercli-plugin/plugin.json": "0200c47edfa9c7e6a61a6845e53732bafb00706e7087b5d9f96d1fc6c2b2f313",
-    "lazyqoder-plugin/.qoder-plugin/plugin.json": "00a5d468c3b76fc4cb9caef128d00da3374de187af7ca69136667f42ce628726"
+    ".qoder-plugin/marketplace.json": "dac45fd6d2da9d2fc94b3a79bb76e8970b862cc67c5cbba6802459b8fcd33002",
+    "lazyqoder-plugin/.qodercli-plugin/plugin.json": "ee210ed7c249b548dac4262f6b6c806ec2a2817941d5ae482bc4dd5bce0d056b",
+    "lazyqoder-plugin/.qoder-plugin/plugin.json": "cf634af7c9c8ced2f869b51262178ef2f2b4e02a27bdc4bb1aa5dae3d6b8d866"
   },
   "payload": {
     "roots": [
@@ -26,7 +26,7 @@
       "workflows/lazyqoder-evidence-review.js"
     ],
     "file_count": 81,
-    "inventory_sha256": "4eed7ec314d6831f480adf0fca56e77c4dcb94ec938a3231065f826e3a3f49a8"
+    "inventory_sha256": "da4f3174466978a4a6c0bf2a40d922a2ab49e75da7c8c4662ea300ed73e56ebc"
   },
   "default_routes": {
     "qodercli-ide": "qodercli-marketplace",

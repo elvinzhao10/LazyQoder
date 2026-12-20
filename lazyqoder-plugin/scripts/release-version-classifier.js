@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const RELEASE_VERSION = '2.0.0';
+const RELEASE_VERSION = '2.0.1';
 const PREVIOUS_VERSION = '1.4.2';
 const VERSION_JSON_PATHS = [
   [".qoder/marketplace.json", ["plugins", 0, "version"]],

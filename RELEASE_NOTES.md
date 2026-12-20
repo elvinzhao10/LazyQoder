@@ -1,8 +1,13 @@
-# LazyQoder v2.0.0
+# LazyQoder v2.0.1
 
 [2.0 professional-work evaluation](docs/reference/evaluation-2.0.0.md) covers the post-release matched hosted benchmark and iterative delivery results.
 
 LazySeries 2.0.0 unifies the family around native agent workflows and an interactive project workspace. The installation guide describes both the versioned release and checksummed local archive routes.
+
+## Patch fixes
+
+- Use ordinal asset path ordering for a deterministic release inventory.
+- Publish a SHA-256 checksum with the release archive.
 
 ## Why this major release
 

@@ -21,7 +21,7 @@ raise SystemExit(0 if isinstance(types, list) and sys.argv[1] in types else 1)
 ' "$DASHBOARD_APP_MIME" <<<"$INPUT" || return 1
   DASHBOARD_APP_ENABLED=1
   DASHBOARD_APP_TOOL=',{"name":"open_dashboard","title":"Dashboard","description":"Start or reuse the local dashboard service for the configured project and show its browser launcher.","inputSchema":{"type":"object","properties":{"project_id":{"type":"string","minLength":1}},"required":["project_id"],"additionalProperties":false},"_meta":{"ui":{"resourceUri":"'"$DASHBOARD_APP_URI"'","visibility":["model"]}}}'
-  reply '{"protocolVersion":"2024-11-05","capabilities":{"tools":{},"resources":{},"extensions":{"io.modelcontextprotocol/ui":{"mimeTypes":["text/html;profile=mcp-app"]}}},"serverInfo":{"name":"status-dashboard","version":"2.0.0"}}'
+  reply '{"protocolVersion":"2024-11-05","capabilities":{"tools":{},"resources":{},"extensions":{"io.modelcontextprotocol/ui":{"mimeTypes":["text/html;profile=mcp-app"]}}},"serverInfo":{"name":"status-dashboard","version":"2.0.1"}}'
 }
 
 dashboard_app_resource() {

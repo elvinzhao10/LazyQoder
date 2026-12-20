@@ -163,7 +163,7 @@ case "$METHOD" in
   ping) reply '{}' ;;
   initialize)
     if [ "$PROJECT_CONNECTOR" -eq 1 ] && dashboard_app_initialize; then continue; fi
-    reply '{"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"status-dashboard","version":"2.0.0"}}'
+    reply '{"protocolVersion":"2024-11-05","capabilities":{"tools":{}},"serverInfo":{"name":"status-dashboard","version":"2.0.1"}}'
     ;;
   resources/list|resources/read) dashboard_app_resource ;;
   open_dashboard) dashboard_app_open ;;
