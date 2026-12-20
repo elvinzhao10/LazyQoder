@@ -1,6 +1,6 @@
 # LazyQoder
 
-![LazySeries family mark](docs/images/lazyseries-v2.png)
+![LazyQoder](lazyqoder-banner.png)
 
 [![Version 2.0.0](https://img.shields.io/badge/release-2.0.0-0d9488)](RELEASE_NOTES.md)
 [![CI](https://github.com/elvinzhao10/LazyQoder/actions/workflows/ci.yml/badge.svg)](https://github.com/elvinzhao10/LazyQoder/actions/workflows/ci.yml)
