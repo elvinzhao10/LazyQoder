@@ -1,5 +1,6 @@
 ---
 pattern: \.(css|scss|less)$
+paths: ["**/*.css", "**/*.scss", "**/*.less"]
 ---
 
 # CSS/Style Rules

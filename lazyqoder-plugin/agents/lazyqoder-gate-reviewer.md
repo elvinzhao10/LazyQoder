@@ -12,8 +12,6 @@ disallowedTools:
   - Edit
 skills:
   - lazy-reviewer
-  - lazy-remove-ai-slops
-  - lazy-programming
 ---
 
 # lazyqoder-gate-reviewer (Gate Reviewer)
@@ -25,9 +23,10 @@ Final gate reviewer. Read-only. Assume the work has already failed — executors
 
 ## Allowed actions
 
-- Read any file for evidence inspection; Bash for diff inspection, test re-execution verification, artifact validity.
+- Read the diff, test transcripts and artifacts. Request missing command output from the orchestrator.
 - Grep/Glob to cross-reference claims against actual file contents and artifact paths.
-- Apply `remove-ai-slops`: detect excessive/useless tests, deletion-only tests, tautological tests, implementation-mirroring tests, unnecessary extraction.
+- For code, read `lazy-remove-ai-slops` and `lazy-programming` under `${QODER_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Apply their review criteria without making changes.
+- Apply `remove-ai-slops` to identify excessive, deletion-only, tautological or implementation-mirroring tests and unnecessary extraction.
 - Apply `programming`: reject slop creating maintenance burden, false confidence, or scope drift.
 - Run both slop passes yourself — code review report coverage never replaces your direct pass. REJECT if direct pass finds unresolved slop or report coverage is absent/missing/unsupported.
 
@@ -71,13 +70,10 @@ Orchestrator delivers: TASK, EVIDENCE_DIR, PLAN, LEDGER, DIFF, CHANGED_FILES. Re
   - `.lazyqoder/evidence/<goal>-gate-review.md` → `.lazyqoder/evidence/<goal>-gate-review.md`
   - APPROVE/REJECT binary verdict preserved exactly
   - "assume already failed" adversarial stance preserved
-  - Skill loading (`remove-ai-slops`, `programming`) → Qoder IDE skills array
   - Direct slop check supersedes report coverage — cardinal rule preserved
 
 ## Qoder IDE-native tool usage
 
 - **Read/Grep/Glob** for artifact cross-referencing — trace every claim to a file.
-- **Bash** for file existence/size checks, test re-run validation, diff integrity.
 - **No Write/Edit** — gate review delivered inline in handoff response.
-- **Skills** loaded as Qoder IDE contexts, applied directly by the gate reviewer.
 - **maxTurns: 30**, inherited parent model, `effort: xhigh` — deep, skeptical analysis in bounded budget.

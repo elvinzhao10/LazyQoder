@@ -1,5 +1,6 @@
 ---
 pattern: \.py$
+paths: ["**/*.py"]
 ---
 
 # Python Rules

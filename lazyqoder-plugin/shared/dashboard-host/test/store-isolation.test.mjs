@@ -22,14 +22,15 @@ const PROJECT_CLI = join(HOST, 'project.mjs');
 const PROJECT_ID = 'project:store-isolation';
 const ACTOR = 'test:store-isolation';
 
-// The sibling plugins share one worktrees checkout layout
-// (<worktrees>/<Name>/1.4.0-completion/<name>-plugin); when present the real
-// foreign CLIs are exercised against the same root. In a standalone clone the
-// cross-runtime half skips and the hand-authored foreign-identity half below
-// still proves the refusal.
+// Exercise real sibling CLIs when they sit beside this checkout or share its worktree layout.
+const SIBLINGS = resolve(PLUGIN_ROOT, '../..');
 const WORKTREES = resolve(PLUGIN_ROOT, '../../..');
-const BUDDY_CLI = join(WORKTREES, 'LazyBuddy/1.4.0-completion/lazybuddy-plugin/shared/project/cli.mjs');
-const TRAE_CLI = join(WORKTREES, 'LazyTrae/1.4.0-completion/lazytrae-plugin/packages/cli/src/index.js');
+function siblingCli(product, entry) {
+  const adjacent = join(SIBLINGS, product, entry);
+  return existsSync(adjacent) ? adjacent : join(WORKTREES, product, '1.4.0-completion', entry);
+}
+const BUDDY_CLI = siblingCli('LazyBuddy', 'lazybuddy-plugin/shared/project/cli.mjs');
+const TRAE_CLI = siblingCli('LazyTrae', 'lazytrae-plugin/packages/cli/src/index.js');
 const buddyAvailable = existsSync(BUDDY_CLI);
 const traeAvailable = existsSync(TRAE_CLI);
 

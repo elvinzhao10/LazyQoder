@@ -13,6 +13,7 @@ const PAYLOAD_COMPONENTS = Object.freeze({
   agents: ['./agents/'],
   hooks: ['./hooks/hooks.json'],
   mcpServers: ['./.mcp.json'],
+  workflowsPaths: ['./workflows/lazyqoder-evidence-review.js'],
 });
 const QODER_USER_CONFIG = Object.freeze({
   mcp_mode: Object.freeze({
@@ -79,10 +80,16 @@ function inventory(pluginRoot, policy) {
   return records;
 }
 
-function validateManifest(value, host, expectedVersion) {
+function validateManifest(value, host, expectedVersion, payload) {
   const expected = host === 'qodercli'
     ? { name: 'lazyqoder', version: expectedVersion, description: 'LazyQoder workflows for Qoder CLI.', commands: PAYLOAD_COMPONENTS.commands, agents: PAYLOAD_COMPONENTS.agents, hooks: PAYLOAD_COMPONENTS.hooks, mcpServers: PAYLOAD_COMPONENTS.mcpServers, userConfig: QODER_USER_CONFIG }
-    : { name: 'lazyqoder', version: expectedVersion, description: 'LazyQoder workflows for Qoder IDE.', skills: PAYLOAD_COMPONENTS.skills, commands: PAYLOAD_COMPONENTS.commands, agents: PAYLOAD_COMPONENTS.agents, hooks: PAYLOAD_COMPONENTS.hooks, mcpServers: PAYLOAD_COMPONENTS.mcpServers };
+    : {
+      name: 'lazyqoder', version: expectedVersion, description: 'LazyQoder workflows for Qoder IDE.',
+      skills: PAYLOAD_COMPONENTS.skills, commands: PAYLOAD_COMPONENTS.commands, rules: './rules/',
+      workflowsPaths: PAYLOAD_COMPONENTS.workflowsPaths,
+      agents: payload.filter(({ path }) => /^agents\/[^/]+\.md$/.test(path)).map(({ path }) => `./${path}`),
+      hooks: PAYLOAD_COMPONENTS.hooks, mcpServers: PAYLOAD_COMPONENTS.mcpServers,
+    };
   const errorCode = value?.version === expectedVersion ? 'MARKETPLACE_IDENTITY_INVALID' : 'MARKETPLACE_VERSION_MISMATCH';
   const keysMatch = JSON.stringify(Object.keys(value || {}).sort()) === JSON.stringify(Object.keys(expected).sort());
   const valuesMatch = keysMatch && Object.entries(expected)
@@ -131,8 +138,8 @@ function validateMarketplaceRoutes(releaseRoot) {
     throw new LifecycleError('MARKETPLACE_IDENTITY_INVALID', 'Qoder marketplace identity does not match the contract');
   }
   validateManifest(artifacts['lazyqoder-plugin/.qodercli-plugin/plugin.json'], 'qodercli', policy.version);
-  validateManifest(artifacts['lazyqoder-plugin/.qoder-plugin/plugin.json'], 'qoder', policy.version);
   const payload = inventory(path.join(releaseRoot, 'lazyqoder-plugin'), policy.payload);
+  validateManifest(artifacts['lazyqoder-plugin/.qoder-plugin/plugin.json'], 'qoder', policy.version, payload);
   return resultForPayload(policy, payload);
 }
 
@@ -149,8 +156,9 @@ function validateInstalledMarketplacePackage(pluginRoot) {
     policy.version,
   );
   validateManifest(qodercliManifest, 'qodercli', policy.version);
-  validateManifest(qoderManifest, 'qoder', policy.version);
-  return resultForPayload(policy, inventory(pluginRoot, policy.payload));
+  const payload = inventory(pluginRoot, policy.payload);
+  validateManifest(qoderManifest, 'qoder', policy.version, payload);
+  return resultForPayload(policy, payload);
 }
 
 function defaultRouteForHost(host) {

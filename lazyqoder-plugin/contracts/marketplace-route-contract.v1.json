@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "1.4.1",
+  "version": "2.0.0",
   "identity": {
     "marketplace": "lazyqoder",
     "owner": "LazyQoder",
@@ -8,23 +8,25 @@
     "qodercli_install_id": "lazyqoder@lazyqoder"
   },
   "artifacts": {
-    ".qoder-plugin/marketplace.json": "17448377cd64ff5a040f30d2da2e81fec0ccecc94c6e272bcfc32274b72f479b",
-    "lazyqoder-plugin/.qodercli-plugin/plugin.json": "5967a1cde28777c70ef17c5e159fcfc305a7c7a3b81a525c80e37b73e1500382",
-    "lazyqoder-plugin/.qoder-plugin/plugin.json": "a2ca39e54f393c85235875c6a0081fce73f2193673cb3cbac5e353456d0d6a92"
+    ".qoder-plugin/marketplace.json": "f29b39e00bbb64f89cd5ae623bae48f22e6132904fa6437aef359158ac2d03d4",
+    "lazyqoder-plugin/.qodercli-plugin/plugin.json": "0200c47edfa9c7e6a61a6845e53732bafb00706e7087b5d9f96d1fc6c2b2f313",
+    "lazyqoder-plugin/.qoder-plugin/plugin.json": "00a5d468c3b76fc4cb9caef128d00da3374de187af7ca69136667f42ce628726"
   },
   "payload": {
     "roots": [
       "skills",
       "commands",
       "agents",
+      "rules",
       "hooks",
       "mcp"
     ],
     "files": [
-      ".mcp.json"
+      ".mcp.json",
+      "workflows/lazyqoder-evidence-review.js"
     ],
-    "file_count": 71,
-    "inventory_sha256": "6350269021d208292e0265e1b830583565c5a319a5264d3eae50112df821c2a2"
+    "file_count": 81,
+    "inventory_sha256": "4eed7ec314d6831f480adf0fca56e77c4dcb94ec938a3231065f826e3a3f49a8"
   },
   "default_routes": {
     "qodercli-ide": "qodercli-marketplace",

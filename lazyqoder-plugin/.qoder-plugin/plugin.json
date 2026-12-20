@@ -1,15 +1,31 @@
 {
   "name": "lazyqoder",
-  "version": "1.4.1",
+  "version": "2.0.0",
   "description": "LazyQoder workflows for Qoder IDE.",
   "skills": [
     "./skills/"
+  ],
+  "rules": "./rules/",
+  "workflowsPaths": [
+    "./workflows/lazyqoder-evidence-review.js"
   ],
   "commands": [
     "./commands/"
   ],
   "agents": [
-    "./agents/"
+    "./agents/lazyqoder-context-indexer.md",
+    "./agents/lazyqoder-context-miner.md",
+    "./agents/lazyqoder-explorer.md",
+    "./agents/lazyqoder-gate-reviewer.md",
+    "./agents/lazyqoder-implementer.md",
+    "./agents/lazyqoder-librarian.md",
+    "./agents/lazyqoder-migration-planner.md",
+    "./agents/lazyqoder-orchestrator.md",
+    "./agents/lazyqoder-planner.md",
+    "./agents/lazyqoder-qa-executor.md",
+    "./agents/lazyqoder-reviewer.md",
+    "./agents/lazyqoder-security-auditor.md",
+    "./agents/lazyqoder-verifier.md"
   ],
   "hooks": [
     "./hooks/hooks.json"
