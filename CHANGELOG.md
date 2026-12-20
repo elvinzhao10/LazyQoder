@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.0.1] — Patch release
+
+- Stabilize asset ordering and publish archive checksums.
+
 ## [2.0.0] — Release candidate
 
 - Visual project workspace for engineering, research and operations.
